@@ -6,7 +6,7 @@ on:
 jobs:
   build:
     name: Build SideStore IPA with SideSign PR13
-    runs-on: macos-latest
+    runs-on: macos-15
 
     steps:
       - name: Checkout SideStore with submodules
