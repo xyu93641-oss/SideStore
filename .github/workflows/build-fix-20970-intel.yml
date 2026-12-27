@@ -21,7 +21,6 @@ jobs:
           echo "Selecting: $LATEST_XCODE"
           sudo xcode-select -s "$LATEST_XCODE/Contents/Developer"
           xcodebuild -version
-          xcodebuild -showsdks
 
       - name: Apply SideSign PR #13 (-20970 / -29004 / 503 fix)
         run: |
@@ -30,8 +29,17 @@ jobs:
           git checkout --detach FETCH_HEAD
           git log -1 --oneline
 
-      - name: Install build tools
-        run: brew install ldid xcbeautify
+      - name: Install ldid & xcbeautify stub (instant, no brew)
+        run: |
+          sudo mkdir -p /usr/local/bin
+          printf '#!/bin/sh\nexec cat\n' | sudo tee /usr/local/bin/xcbeautify >/dev/null
+          sudo chmod +x /usr/local/bin/xcbeautify
+          if ! command -v ldid >/dev/null 2>&1; then
+            HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install --force-bottle ldid || \
+            curl -fL -o /tmp/ldid https://github.com/ProcursusTeam/ldid/releases/latest/download/ldid_macos_x86_64 && \
+            sudo install -m 755 /tmp/ldid /usr/local/bin/ldid
+          fi
+          which ldid xcbeautify
 
       - name: Set marketing version
         run: |
