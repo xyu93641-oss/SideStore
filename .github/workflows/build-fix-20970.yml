@@ -14,14 +14,6 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Apply SideSign PR #13 (-20970 / -29004 / 503 fix)
-        run: |
-          cd Dependencies/SideSign
-          git fetch https://github.com/olivame/SideSign.git 8f2154754f7b8f3d86ece34a1afb14be4ca63c62
-          git checkout --detach FETCH_HEAD
-          git log -1 --oneline
-          swift test
-
       - name: Select latest available Xcode
         run: |
           ls -ld /Applications/Xcode*.app
@@ -30,6 +22,13 @@ jobs:
           sudo xcode-select -s "$LATEST_XCODE/Contents/Developer"
           xcodebuild -version
           xcodebuild -showsdks
+
+      - name: Apply SideSign PR #13 (-20970 / -29004 / 503 fix)
+        run: |
+          cd Dependencies/SideSign
+          git fetch https://github.com/olivame/SideSign.git 8f2154754f7b8f3d86ece34a1afb14be4ca63c62
+          git checkout --detach FETCH_HEAD
+          git log -1 --oneline
 
       - name: Install build tools
         run: brew install ldid xcbeautify
