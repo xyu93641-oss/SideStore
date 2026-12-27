@@ -29,17 +29,15 @@ jobs:
           git checkout --detach FETCH_HEAD
           git log -1 --oneline
 
-      - name: Install ldid & xcbeautify stub (instant, no brew)
+      - name: Install prebuilt ldid & xcbeautify stub (zero brew)
         run: |
           sudo mkdir -p /usr/local/bin
           printf '#!/bin/sh\nexec cat\n' | sudo tee /usr/local/bin/xcbeautify >/dev/null
           sudo chmod +x /usr/local/bin/xcbeautify
-          if ! command -v ldid >/dev/null 2>&1; then
-            HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install --force-bottle ldid || \
-            curl -fL -o /tmp/ldid https://github.com/ProcursusTeam/ldid/releases/latest/download/ldid_macos_x86_64 && \
-            sudo install -m 755 /tmp/ldid /usr/local/bin/ldid
-          fi
+          curl -fL -o /tmp/ldid https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus8/ldid_macosx_x86_64
+          sudo install -m 755 /tmp/ldid /usr/local/bin/ldid
           which ldid xcbeautify
+          ldid 2>&1 | head -n 2 || true
 
       - name: Set marketing version
         run: |
