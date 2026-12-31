@@ -21,12 +21,11 @@ jobs:
           sudo xcode-select -s "$LATEST_XCODE/Contents/Developer"
           xcodebuild -version
 
-      - name: Apply SideStore PR #1809 (fix 401 PTM/TK, stale adi.pb retry, pairing adoption)
+      - name: Apply SideStore PR #1809 (Swift files only, keep valid minimuxer submodule)
         run: |
-          git config user.name "ci-bot"
-          git config user.email "ci-bot@example.com"
-          git fetch https://github.com/Johnzx07/SideStore.git 81d3cbb3cf1b631496405c1a3356e9f6f25daa9a
-          git merge --no-edit FETCH_HEAD
+          curl -fL -o /tmp/pr1809.diff https://patch-diff.githubusercontent.com/raw/SideStore/SideStore/pull/1809.diff
+          git apply --include='SideStore/Core/*' /tmp/pr1809.diff
+          git status --short
 
       - name: Apply SideSign PR #13 (-20970 / -29004 / 503 fix)
         run: |
