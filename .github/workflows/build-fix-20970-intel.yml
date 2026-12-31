@@ -58,6 +58,15 @@ jobs:
           curl -fL -o /tmp/ldid https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus8/ldid_macosx_x86_64
           sudo install -m 755 /tmp/ldid /usr/local/bin/ldid
 
+      - name: Resolve SwiftPM dependencies with retry
+        run: |
+          for i in 1 2 3; do
+            rm -rf ~/Library/Caches/org.swift.swiftpm ~/Library/Developer/Xcode/DerivedData/SourcePackages
+            xcodebuild -resolvePackageDependencies -project AltStore.xcodeproj -scheme SideStore && break
+            echo "SPM resolve attempt $i failed, retrying..."
+            sleep 5
+          done
+
       - name: Set marketing version
         run: |
           python3 scripts/ci/workflow.py set-marketing-version "0.7.0-perfect"
