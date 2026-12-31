@@ -1,4 +1,4 @@
-name: Build SideStore Fix -20970 (macOS 26 Intel)
+name: Build SideStore Perfect Fix (-20970 + Remote Anisette)
 
 on:
   workflow_dispatch:
@@ -16,7 +16,6 @@ jobs:
 
       - name: Select latest available Xcode
         run: |
-          ls -ld /Applications/Xcode*.app
           LATEST_XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)
           echo "Selecting: $LATEST_XCODE"
           sudo xcode-select -s "$LATEST_XCODE/Contents/Developer"
@@ -29,6 +28,28 @@ jobs:
           git checkout --detach FETCH_HEAD
           git log -1 --oneline
 
+      - name: Patch UserDefaults & AppConstants (expose Anisette Servers + default jkcoxson)
+        run: |
+          python3 - << 'PY'
+          from pathlib import Path
+
+          ud = Path("AltStore/Core/Extensions/UserDefaults+AltStore.swift")
+          t1 = ud.read_text()
+          old1 = "#keyPath(UserDefaults.useOnDeviceAnisette): true,"
+          new1 = "#keyPath(UserDefaults.useOnDeviceAnisette): false,"
+          assert old1 in t1, "useOnDeviceAnisette default not found"
+          ud.write_text(t1.replace(old1, new1, 1))
+
+          ac = Path("SideStore/AppConstants.swift")
+          t2 = ac.read_text()
+          old2 = 'public static let defaultServerURL     = "https://ani.sidestore.io"'
+          new2 = 'public static let defaultServerURL     = "https://mac-ani.jkcoxson.com"'
+          assert old2 in t2, "defaultServerURL not found"
+          ac.write_text(t2.replace(old2, new2, 1))
+          print("Patched UserDefaults+AltStore.swift and AppConstants.swift successfully")
+          PY
+          git diff AltStore/Core/Extensions/UserDefaults+AltStore.swift SideStore/AppConstants.swift
+
       - name: Install prebuilt ldid & xcbeautify stub (zero brew)
         run: |
           sudo mkdir -p /usr/local/bin
@@ -36,12 +57,10 @@ jobs:
           sudo chmod +x /usr/local/bin/xcbeautify
           curl -fL -o /tmp/ldid https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus8/ldid_macosx_x86_64
           sudo install -m 755 /tmp/ldid /usr/local/bin/ldid
-          which ldid xcbeautify
-          ldid 2>&1 | head -n 2 || true
 
       - name: Set marketing version
         run: |
-          python3 scripts/ci/workflow.py set-marketing-version "0.7.0-fix20970"
+          python3 scripts/ci/workflow.py set-marketing-version "0.7.0-perfect"
 
       - name: Build SideStore IPA
         run: |
@@ -51,7 +70,7 @@ jobs:
       - name: Upload SideStore.ipa
         uses: actions/upload-artifact@v4
         with:
-          name: SideStore-fix-20970
+          name: SideStore-perfect
           path: SideStore.ipa
           if-no-files-found: error
 
